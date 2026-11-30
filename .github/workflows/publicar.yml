@@ -79,6 +79,13 @@ jobs:
           path: ~/.cache/kicad-visor
           key: kicad-visor-${{ hashFiles('placas/**/*.kicad_pcb', 'kicad-visor-config.py', '.github/workflows/*.yml') }}-${{ github.run_id }}
 
+      # kicad-visor pone en cada placa "← proyectos" hacia placas/index.html
+      # (su lista de placas). Acá ese enlace vuelve a la portada del sitio.
+      - name: Enlazar placas a la portada
+        run: |
+          sed -i 's|<a class="back" href="../index.html">← proyectos</a>|<a class="back" href="../../">← popusintes</a>|' _site/placas/*/index.html
+          ! grep -l 'href="../index.html">← proyectos' _site/placas/*/index.html
+
       - name: Agregar portada
         run: cp index.html _site/
 
