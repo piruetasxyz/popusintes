@@ -13,9 +13,9 @@
 [submodule "placas/cuadra"]
 	path = placas/cuadra
 	url = https://github.com/piruetasxyz/cuadra.git
-[submodule "placas/plexo"]
-	path = placas/plexo
-	url = https://github.com/piruetasxyz/plexo.git
 [submodule "placas/popusintes-esquematicos-placas"]
 	path = placas/popusintes-esquematicos-placas
 	url = https://github.com/piruetasxyz/popusintes-esquematicos-placas.git
+[submodule "placas/ataconso"]
+	path = placas/ataconso
+	url = https://github.com/piruetasxyz/ataconso.git
