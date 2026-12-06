@@ -39,4 +39,6 @@ exclude = [
     "**/atenu-v-0-rev-a/**",
     "**/suma-v-0-rev-a/**",
     "**/ataconso-v-0-rev-b/**",
+    "**/chufe-v-0-rev-a/**",
+    "**/chufebu-v-0-rev-a/**",
 ]
