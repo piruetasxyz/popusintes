@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>popusintes</title>
+<!--
+  GitHub Pages muestra esta página en cualquier dirección que no existe. Las
+  páginas de placas/ se mudaron con el mismo nombre a popusintesintesis, así
+  que se conserva el resto de la dirección. Todo lo demás va a la portada.
+-->
+<script>
+(function () {
+  var destino = "https://piruetas.xyz/popusintesintesis/";
+  var partes = location.pathname.split("/popusintes/placas/");
+  location.replace(partes.length > 1
+    ? destino + "placas/" + partes.slice(1).join("/popusintes/placas/") + location.search + location.hash
+    : destino + "#popusintes");
+})();
+</script>
+</head>
+<body>
+<p>popusintes ahora es parte de <a href="https://piruetas.xyz/popusintesintesis/#popusintes">popusintesintesis</a>.</p>
+</body>
+</html>
