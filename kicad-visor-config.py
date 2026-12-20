@@ -7,13 +7,14 @@
 
 # Videos turntable: el estilo estándar de popusintes, el mismo que usa cada
 # placa en .github/workflows/video-popusintes.yml (mantener ambos iguales). Gira
-# como un disco, vista desde arriba en ángulo, cuadrado de 1080x1080, fondo
-# rosado, 6 s: 1 video por placa (kicad-visor por defecto hace 24).
+# sobre su eje vertical hacia la derecha, mostrando el frente y después el
+# reverso, cuadrado de 1080x1080, fondo rosado, 6 s: 1 video por placa
+# (kicad-visor por defecto hace 24).
 #
 # El tiempo de render depende de giros × formatos × segundos; los fondos
 # casi no cuestan (solo se vuelve a codificar el video), así que agregar
 # colores es barato y agregar giros o formatos es caro.
-turntables = [("z", "ccw")]
+turntables = [("y", "right")]
 aspects = {"square": (1080, 1080)}
 backgrounds = {"pink": "#ff9ecf"}
 turntable_seconds = 6

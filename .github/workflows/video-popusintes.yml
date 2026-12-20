@@ -1,11 +1,12 @@
 name: Video popusintes
 
 # Video estándar de las placas de popusintes: el render 3D de la placa
-# girando como un disco, vista desde arriba en ángulo, cuadrado de
-# 1080x1080, fondo rosado, 6 segundos que se repiten sin cortes.
+# girando sobre su eje vertical hacia la derecha, mostrando el frente y
+# después el reverso, cuadrado de 1080x1080, fondo rosado, 6 segundos que
+# se repiten sin cortes.
 #
-# Referencia del estilo:
-# https://cdn.jsdelivr.net/gh/piruetasxyz/piruetas-web-media@main/2026-piruetas-chufe/mp4/chufe-placa-3d-giro.mp4
+# Referencia del estilo: el video y-right-cuadrado-rosado de cada placa en
+# https://piruetas.xyz/kicad-visor-demo/
 #
 # Aquí solamente está lo propio de popusintes: el estilo, las fuentes del
 # serigrafiado, dónde queda el video y el commit. Instalar kicad-visor y las
@@ -57,7 +58,8 @@ jobs:
       HUELLA: docs/videos/${{ github.event.repository.name }}-placa-3d-giro.huella
       # El estilo estándar. Mantener igual a kicad-visor-config.py de este
       # repositorio, para que el sitio de popusintes muestre lo mismo.
-      EJE: z
+      EJE: y
+      DIRECCION: right
       TAMANO: 1080x1080
       FONDO: "#ff9ecf"
       SEGUNDOS: "6"
@@ -104,7 +106,7 @@ jobs:
           fi
           HUELLA_NUEVA=$( {
             sha256sum "$PLACA"
-            echo "$EJE $TAMANO $FONDO $SEGUNDOS kicad-visor@$KICAD_VISOR"
+            echo "$EJE $DIRECCION $TAMANO $FONDO $SEGUNDOS kicad-visor@$KICAD_VISOR"
             echo "$FUENTES_ABIERTAS"
             printf '%s' "$FUENTE_TALAGANTE" | sha256sum
           } | sha256sum | cut -d ' ' -f 1)
@@ -136,7 +138,8 @@ jobs:
         with:
           args: >-
             turntable '${{ steps.revisar.outputs.placa }}' -o '${{ env.VIDEO }}'
-            --axis '${{ env.EJE }}' --size '${{ env.TAMANO }}'
+            --axis '${{ env.EJE }}' --direction '${{ env.DIRECCION }}'
+            --size '${{ env.TAMANO }}'
             --background '${{ env.FONDO }}' --seconds '${{ env.SEGUNDOS }}'
           fonts: |
             /tmp/fuentes/Talagante.otf
