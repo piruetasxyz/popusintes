@@ -6,7 +6,7 @@ popusintes is the open source hardware Eurorack synthesizer line by [piruetas](h
 
 ## Acerca de
 
-popusintes es la línea de sintetizadores eurorack de código abierto de [piruetas](https://piruetas.xyz). Su sitio ahora es parte de popusintesintesis: <https://piruetas.xyz/popusintesintesis/#popusintes>, y se arma en [piruetasxyz/popusintesintesis](https://github.com/piruetasxyz/popusintesintesis). Las placas nuevas se agregan allá.
+popusintes es la línea de sintetizadores eurorack de fuente abierta de [piruetas](https://piruetas.xyz). Su sitio ahora es parte de popusintesintesis: <https://piruetas.xyz/popusintesintesis/#popusintes>, y se arma en [piruetasxyz/popusintesintesis](https://github.com/piruetasxyz/popusintesintesis). Las placas nuevas se agregan allá.
 
 - `index.html` y `404.html`: redirigen la portada y las páginas de `placas/` al sitio nuevo.
 - `.github/workflows/publicar.yml`: publica las redirecciones.
