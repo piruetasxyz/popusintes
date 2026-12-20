@@ -1,0 +1,164 @@
+name: Video popusintes
+
+# Video estándar de las placas de popusintes: el render 3D de la placa
+# girando como un disco, vista desde arriba en ángulo, cuadrado de
+# 1080x1080, fondo rosado, 6 segundos que se repiten sin cortes.
+#
+# Referencia del estilo:
+# https://cdn.jsdelivr.net/gh/piruetasxyz/piruetas-web-media@main/2026-piruetas-chufe/mp4/chufe-placa-3d-giro.mp4
+#
+# Aquí solamente está lo propio de popusintes: el estilo, las fuentes del
+# serigrafiado, dónde queda el video y el commit. Instalar kicad-visor y las
+# fuentes, el caché de los cuadros y el render los hace la acción de
+# kicad-visor (https://github.com/piruetasxyz/kicad-visor#github-action).
+#
+# Este es un workflow reutilizable: cada placa lo llama desde su propio
+# publicar.yml, así que el estilo se cambia una sola vez, aquí, y vale para
+# todas. En la placa:
+#
+#   jobs:
+#     video:
+#       if: github.repository == 'piruetasxyz/<placa>'
+#       uses: piruetasxyz/popusintes/.github/workflows/video-popusintes.yml@main
+#       secrets: inherit
+#
+# Requisitos en el repositorio de la placa:
+#   - kicad-retrata.yml con "proyecto:" apuntando a la revisión actual; esa
+#     es la placa que se renderiza.
+#   - el secreto FUENTE_TALAGANTE (la fuente en base64), porque Talagante
+#     aparece en el serigrafiado. Las otras fuentes del serigrafiado (Dosis
+#     e IBM Plex Mono SemiBold) son abiertas y se descargan solas.
+#   - permiso "contents: write", para hacer commit del video.
+#
+# El video queda en docs/videos/<placa>-placa-3d-giro.mp4, donde <placa> es
+# el nombre del repositorio, y se muestra en docs/index.md con:
+#
+#   <video src="./videos/<placa>-placa-3d-giro.mp4" autoplay loop muted playsinline width="540">Render 3D de la placa de <placa>.</video>
+#
+# Solo se renderiza cuando cambian la placa, el estilo, las fuentes o la
+# versión de kicad-visor: la huella de todo eso queda guardada junto al
+# video, en <placa>-placa-3d-giro.huella. Al cambiar cualquiera de ellos,
+# todas las placas se vuelven a renderizar en su siguiente push.
+
+on:
+  workflow_call: {}
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    # La primera vez renderiza por varios minutos.
+    timeout-minutes: 120
+    # Usar la misma versión mayor de KiCad con la que se guardó la placa.
+    container:
+      image: kicad/kicad:10.0-full
+      options: --user root
+    env:
+      VIDEO: docs/videos/${{ github.event.repository.name }}-placa-3d-giro.mp4
+      HUELLA: docs/videos/${{ github.event.repository.name }}-placa-3d-giro.huella
+      # El estilo estándar. Mantener igual a kicad-visor-config.py de este
+      # repositorio, para que el sitio de popusintes muestre lo mismo.
+      EJE: z
+      TAMANO: 1080x1080
+      FONDO: "#ff9ecf"
+      SEGUNDOS: "6"
+      # La versión de la acción de kicad-visor, en "uses:" más abajo, tiene
+      # que ser la misma: "uses:" no acepta variables.
+      KICAD_VISOR: v0.0.4
+      # Fuentes abiertas del serigrafiado, de Google Fonts (OFL), fijadas a
+      # un commit y verificadas con su sha256: Dosis (atenu, suma) e IBM
+      # Plex Mono SemiBold (cuatrera, resistera).
+      FUENTES_ABIERTAS: |
+        https://raw.githubusercontent.com/google/fonts/59f86d8fc9353b362d45c981917024bc45a64145/ofl/dosis/Dosis%5Bwght%5D.ttf b2238eef0b3464904fed097ef274c704bc63d21407369b7d7a5be7b0821a0e82
+        https://raw.githubusercontent.com/google/fonts/633f3200539c52ee0aba2dfd7f46921417a81877/ofl/ibmplexmono/IBMPlexMono-SemiBold.ttf d3c38e55c78f5b0f28009fddba4834ec503278936a5986032424c9bd2d23aa46
+    steps:
+      # La imagen de KiCad no trae git, y tiene que estar antes de clonar
+      # para que checkout deje un repositorio donde se pueda hacer commit.
+      - name: Instalar git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git
+
+      # Clona el repositorio de la placa que llamó a este workflow.
+      - name: Clonar repositorio
+        uses: actions/checkout@v7
+
+      # La huella también incluye el sha256 de Talagante, para volver a
+      # renderizar si cambia la fuente; la fuente misma no queda en ninguna
+      # parte.
+      - name: Revisar si hay que renderizar
+        id: revisar
+        env:
+          FUENTE_TALAGANTE: ${{ secrets.FUENTE_TALAGANTE }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if [ -z "$FUENTE_TALAGANTE" ]; then
+            echo "::error::Falta el secreto FUENTE_TALAGANTE (¿falta \"secrets: inherit\" al llamar a este workflow?)."
+            exit 1
+          fi
+          PROYECTO=$(sed -n 's/^ *proyecto: *//p' kicad-retrata.yml | head -n 1)
+          PLACA="$PROYECTO.kicad_pcb"
+          if [ ! -f "$PLACA" ]; then
+            echo "::error::No existe la placa $PLACA (leída de kicad-retrata.yml)."
+            exit 1
+          fi
+          HUELLA_NUEVA=$( {
+            sha256sum "$PLACA"
+            echo "$EJE $TAMANO $FONDO $SEGUNDOS kicad-visor@$KICAD_VISOR"
+            echo "$FUENTES_ABIERTAS"
+            printf '%s' "$FUENTE_TALAGANTE" | sha256sum
+          } | sha256sum | cut -d ' ' -f 1)
+          echo "placa=$PLACA" >> "$GITHUB_OUTPUT"
+          echo "huella=$HUELLA_NUEVA" >> "$GITHUB_OUTPUT"
+          if [ -f "$VIDEO" ] && [ -f "$HUELLA" ] && [ "$(cat "$HUELLA")" = "$HUELLA_NUEVA" ]; then
+            echo "El video ya corresponde a $PLACA, no se renderiza."
+            echo "renderizar=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Hay que renderizar $PLACA."
+            echo "renderizar=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Talagante no puede quedar pública: se escribe fuera del repositorio,
+      # para que no termine en el commit.
+      - name: Escribir Talagante
+        if: steps.revisar.outputs.renderizar == 'true'
+        env:
+          FUENTE_TALAGANTE: ${{ secrets.FUENTE_TALAGANTE }}
+        run: |
+          set -eu
+          mkdir -p /tmp/fuentes
+          printf '%s' "$FUENTE_TALAGANTE" | base64 --decode > /tmp/fuentes/Talagante.otf
+          mkdir -p "$(dirname "$VIDEO")"
+
+      - name: Renderizar video
+        if: steps.revisar.outputs.renderizar == 'true'
+        uses: piruetasxyz/kicad-visor@v0.0.4
+        with:
+          args: >-
+            turntable '${{ steps.revisar.outputs.placa }}' -o '${{ env.VIDEO }}'
+            --axis '${{ env.EJE }}' --size '${{ env.TAMANO }}'
+            --background '${{ env.FONDO }}' --seconds '${{ env.SEGUNDOS }}'
+          fonts: |
+            /tmp/fuentes/Talagante.otf
+            ${{ env.FUENTES_ABIERTAS }}
+          require-fonts: |
+            Talagante
+            Dosis
+            IBM Plex Mono SemiBold
+
+      - name: Commit y push
+        if: steps.revisar.outputs.renderizar == 'true'
+        env:
+          HUELLA_NUEVA: ${{ steps.revisar.outputs.huella }}
+        run: |
+          set -eu
+          printf '%s\n' "$HUELLA_NUEVA" > "$HUELLA"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$VIDEO" "$HUELLA"
+          if git diff --cached --quiet; then
+            echo "El video no cambió."
+            exit 0
+          fi
+          git commit --quiet --message "Actualizar video del render 3D de la placa [skip ci]"
+          git push

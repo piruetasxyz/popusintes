@@ -6,7 +6,7 @@
 # al principio, y "*" también calza con "/".
 
 # Videos turntable: el estilo estándar de popusintes, el mismo que usa cada
-# placa en .github/workflows/girar-placa.yml (mantener ambos iguales). Gira
+# placa en .github/workflows/video-popusintes.yml (mantener ambos iguales). Gira
 # como un disco, vista desde arriba en ángulo, cuadrado de 1080x1080, fondo
 # rosado, 6 s: 1 video por placa (kicad-visor por defecto hace 24).
 #

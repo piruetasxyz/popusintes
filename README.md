@@ -10,7 +10,7 @@ popusintes es la línea de sintetizadores eurorack de fuente abierta de [pirueta
 
 - `index.html` y `404.html`: redirigen la portada y las páginas de `placas/` al sitio nuevo.
 - `.github/workflows/publicar.yml`: publica las redirecciones.
-- `.github/workflows/girar-placa.yml`: hace el video de cada placa. Lo llaman los repositorios de las placas, así que no hay que borrarlo ni moverlo.
+- `.github/workflows/video-popusintes.yml`: hace el video de cada placa, con el estilo de popusintes, usando la [acción de kicad-visor](https://github.com/piruetasxyz/kicad-visor#github-action). Lo llaman los repositorios de las placas (atenu, chufe, chufebu y suma), así que para moverlo o cambiarle el nombre hay que cambiarlo también en el `publicar.yml` de cada una.
 
 ## Acerca de piruetas
 
