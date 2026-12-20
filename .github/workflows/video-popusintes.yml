@@ -63,7 +63,7 @@ jobs:
       SEGUNDOS: "6"
       # La versión de la acción de kicad-visor, en "uses:" más abajo, tiene
       # que ser la misma: "uses:" no acepta variables.
-      KICAD_VISOR: v0.0.4
+      KICAD_VISOR: v0.0.5
       # Fuentes abiertas del serigrafiado, de Google Fonts (OFL), fijadas a
       # un commit y verificadas con su sha256: Dosis (atenu, suma) e IBM
       # Plex Mono SemiBold (cuatrera, resistera).
@@ -132,7 +132,7 @@ jobs:
 
       - name: Renderizar video
         if: steps.revisar.outputs.renderizar == 'true'
-        uses: piruetasxyz/kicad-visor@v0.0.4
+        uses: piruetasxyz/kicad-visor@v0.0.5
         with:
           args: >-
             turntable '${{ steps.revisar.outputs.placa }}' -o '${{ env.VIDEO }}'
